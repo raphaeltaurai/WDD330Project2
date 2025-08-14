@@ -1436,8 +1436,8 @@ button {
   flex-wrap: wrap;
 }
 .house-gallery img {
-  width: 120px;
-  height: 90px;
+  width: 200px;
+  height: 150px;
   object-fit: cover;
   border-radius: 6px;
   border: 1px solid var(--light-grey);
