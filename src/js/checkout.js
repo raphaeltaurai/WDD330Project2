@@ -200,8 +200,8 @@ async function processOrder() {
     // Clear the cart
     setLocalStorage("so-cart", []);
     
-    // Redirect to success page
-    window.location.href = "/cart/success.html";
+    // Redirect to success page (relative so it works in preview/build)
+    window.location.href = "success.html";
   } catch (error) {
     console.error("Error processing order:", error);
     
