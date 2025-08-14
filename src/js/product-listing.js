@@ -1,6 +1,7 @@
 import ExternalServices from "./ExternalServices.mjs";
 import HouseList from "./ProductList.mjs";
 import { loadHeaderFooter, getParam, generateHouseImageUrls } from "./utils.mjs";
+import { getHouseListingImages } from "./UnsplashService.mjs";
 
 loadHeaderFooter();
 
@@ -42,9 +43,17 @@ async function loadAndRenderHouses() {
     description: h.description,
     image: h.Image || "",
   }));
-  // Attach placeholder images so cards have visuals without external APIs
-  const placeholders = generateHouseImageUrls(allHouses.length);
-  allHouses = allHouses.map((h, i) => ({ ...h, placeholder: placeholders[i] }));
+  // Try Unsplash listing images; fall back to placeholders
+  let listingImages = [];
+  try {
+    listingImages = await getHouseListingImages(allHouses.length);
+  } catch (_) {}
+  if (listingImages.length === allHouses.length) {
+    allHouses = allHouses.map((h, i) => ({ ...h, image: listingImages[i]?.urlSmall || h.image }));
+  } else {
+    const placeholders = generateHouseImageUrls(allHouses.length);
+    allHouses = allHouses.map((h, i) => ({ ...h, placeholder: placeholders[i] }));
+  }
   filteredHouses = allHouses;
   if (filteredHouses.length === 0) {
     const list = document.getElementById("product-list");

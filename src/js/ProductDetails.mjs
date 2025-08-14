@@ -1,10 +1,11 @@
 import { alertMessage, getLocalStorage, setLocalStorage } from "./utils.mjs";
+import { getHouseInteriorImages } from "./UnsplashService.mjs";
 
 const IMAGE_FALLBACKS = [
-  "https://picsum.photos/seed/house-a/600/400",
-  "https://picsum.photos/seed/house-b/600/400",
-  "https://picsum.photos/seed/house-c/600/400",
-  "https://picsum.photos/seed/house-d/600/400"
+  "https://picsum.photos/seed/house-a/800/600",
+  "https://picsum.photos/seed/house-b/800/600",
+  "https://picsum.photos/seed/house-c/800/600",
+  "https://picsum.photos/seed/house-d/800/600"
 ];
 
 export default class HouseDetails {
@@ -20,7 +21,7 @@ export default class HouseDetails {
       this.house = await this.dataSource.findHouseById(this.houseId);
       this.owner = await this.dataSource.getHouseOwner(this.houseId);
       this.reviews = await this.dataSource.getHouseReviews(this.houseId);
-      this.renderHouseDetails();
+      await this.renderHouseDetails();
       // Add event listener to Contact Agent button
       const contactBtn = document.getElementById("contactAgent");
       if (contactBtn) {
@@ -45,16 +46,25 @@ export default class HouseDetails {
     alertMessage("Contact form or agent details would appear here.");
   }
 
-  renderHouseDetails() {
+  async renderHouseDetails() {
     const houseDetailSection = document.querySelector("#product-detail");
     if (!houseDetailSection) {
       console.error("House detail section not found");
       return;
     }
 
-    // Gallery of images (with keyless fallback)
+    // Gallery of images: try Unsplash interiors first, fall back to provided images, then to placeholders
     let galleryHtml = "";
-    let images = Array.isArray(this.house.images) && this.house.images.length > 0 ? this.house.images : IMAGE_FALLBACKS;
+    let images = [];
+    try {
+      const interiors = await getHouseInteriorImages(4);
+      if (interiors && interiors.length) {
+        images = interiors.map(i => i.urlRegular);
+      }
+    } catch (_) {}
+    if (!images.length) {
+      images = Array.isArray(this.house.images) && this.house.images.length > 0 ? this.house.images : IMAGE_FALLBACKS;
+    }
     galleryHtml = `<div class='house-gallery'>` +
       images.map(img => `<img src='${img}' alt='House image' />`).join("") +
       `</div>`;
