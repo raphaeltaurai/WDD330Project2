@@ -1,6 +1,6 @@
 import ExternalServices from "./ExternalServices.mjs";
 import HouseList from "./ProductList.mjs";
-import { loadHeaderFooter, getParam } from "./utils.mjs";
+import { loadHeaderFooter, getParam, generateHouseImageUrls } from "./utils.mjs";
 
 loadHeaderFooter();
 
@@ -30,9 +30,28 @@ let allHouses = [];
 let filteredHouses = [];
 
 async function loadAndRenderHouses() {
-  allHouses = await dataSource.getHousesByStatus(status);
+  // Fetch by status (category)
+  const raw = await dataSource.getHousesByStatus(status);
+  // Normalize fields expected by the renderer
+  allHouses = raw.map(h => ({
+    id: h.Id || h.id,
+    name: h.Name || h.name,
+    address: h.address,
+    price: h.FinalPrice || h.price,
+    status: h.status,
+    description: h.description,
+    image: h.Image || "",
+  }));
+  // Attach placeholder images so cards have visuals without external APIs
+  const placeholders = generateHouseImageUrls(allHouses.length);
+  allHouses = allHouses.map((h, i) => ({ ...h, placeholder: placeholders[i] }));
   filteredHouses = allHouses;
-  renderFilteredHouses();
+  if (filteredHouses.length === 0) {
+    const list = document.getElementById("product-list");
+    if (list) list.innerHTML = `<li class="cart-empty"><p>No houses found for “${status || "all"}”.</p></li>`;
+  } else {
+    renderFilteredHouses();
+  }
 }
 
 function renderFilteredHouses() {
@@ -77,4 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   loadAndRenderHouses();
 });
+
+// Also invoke immediately to avoid timing issues where DOMContentLoaded has already fired
+loadAndRenderHouses();
 

@@ -3,6 +3,7 @@ import { getParam, loadHeaderFooter } from "./utils.mjs";
 import HouseDetails from "./ProductDetails.mjs";
 
 const houseId = getParam("house");
+const status = getParam("status");
 
 if (!houseId) {
   document.addEventListener("DOMContentLoaded", () => {
@@ -19,7 +20,7 @@ if (!houseId) {
   });
 } else {
   const dataSource = new ExternalServices();
-  const house = new HouseDetails(houseId, dataSource);
+  const house = new HouseDetails(houseId, dataSource, status);
   house.init();
 }
 

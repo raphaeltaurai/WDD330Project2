@@ -1,21 +1,31 @@
-import { renderListWithTemplate, fetchHousePictures } from "./utils.mjs";
+import { renderListWithTemplate, generateHouseImageUrls } from "./utils.mjs";
+
+function toDisplayHouse(raw) {
+  return {
+    id: raw.Id || raw.id,
+    name: raw.Name || raw.name,
+    address: raw.address,
+    price: raw.FinalPrice || raw.price,
+    status: raw.status,
+    description: raw.description,
+    image: raw.Image || "",
+  };
+}
 
 function houseCardTemplate(house) {
-  // Use the first image as the main image
-  let imageSrc = "";
-  if (Array.isArray(house.images) && house.images.length > 0) {
-    imageSrc = house.images[0];
+  // Build image URL: prefer placeholder if none in data
+  let imageSrc = house.image;
+  if (!imageSrc) {
+    imageSrc = house.placeholder || "";
   }
-  // fallback placeholder
   if (!imageSrc) imageSrc = "https://via.placeholder.com/400x300?text=No+Image";
-
-  // Address, price, and status (to rent/to buy)
   const address = house.address || "";
-  const price = house.price ? `$${house.price.toLocaleString()}` : "";
+  const price = house.price ? `$${Number(house.price).toLocaleString()}` : "";
   const status = house.status ? house.status.charAt(0).toUpperCase() + house.status.slice(1) : "";
+  const statusParam = house.status ? encodeURIComponent(house.status) : "";
 
   return `<li class="house-card">
-    <a href="/product_pages/?house=${house.id}">
+    <a href="/product_pages/?house=${house.id}${statusParam ? `&status=${statusParam}` : ""}">
       <img src="${imageSrc}" alt="House image">
       <div class="card-content">
         <h2 class="card__address">${address}</h2>
@@ -28,39 +38,28 @@ function houseCardTemplate(house) {
 
 export default class HouseList {
   constructor(status, dataSource, listElement) {
-    this.status = status; // 'to rent' or 'to buy'
+    this.status = status;
     this.dataSource = dataSource;
     this.listElement = listElement;
   }
 
-
   async init() {
-    // Fetch houses by status
     let list = await this.dataSource.getHousesByStatus(this.status);
-    // Normalize fields for rendering
-    list = list.map(house => ({
-      id: house.Id || house.id,
-      name: house.Name || house.name,
-      address: house.address,
-      price: house.FinalPrice || house.price,
-      status: house.status,
-      description: house.description,
-      images: [],
-    }));
-    // Fetch Unsplash images and assign to houses
-    try {
-      const unsplashImages = await fetchHousePictures(list.length);
-      list = list.map((house, idx) => {
-        const img = unsplashImages[idx]?.urls?.regular || unsplashImages[idx]?.urls?.small;
-        return { ...house, images: img ? [img] : house.images };
-      });
-    } catch (e) {
-      // If Unsplash fails, fallback to placeholder (handled in template)
-    }
+    list = list.map(toDisplayHouse);
+    const placeholders = generateHouseImageUrls(list.length);
+    list = list.map((h, i) => ({ ...h, placeholder: placeholders[i] }));
     this.renderList(list);
   }
 
   renderList(list) {
-    renderListWithTemplate(houseCardTemplate, this.listElement, list, "afterbegin", true);
+    // Use images from /images if Image in data looks like a simple filename
+    const normalized = list.map(h => {
+      let img = h.image;
+      if (img && !img.startsWith("http") && !img.startsWith("/")) {
+        img = `/images/${img}`;
+      }
+      return { ...h, image: img };
+    });
+    renderListWithTemplate(houseCardTemplate, this.listElement, normalized, "afterbegin", true);
   }
 } 

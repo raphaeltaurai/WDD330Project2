@@ -46,5 +46,41 @@
     "address": "321 Pine Ln, Mutare",
     "description": "Charming cottage with mountain views.",
     "Reviews": { "AverageRating": 4.5, "ReviewCount": 7 }
+  },
+  {
+    "Id": 5,
+    "Name": "City Loft (Rent)",
+    "NameWithoutBrand": "City Loft",
+    "Brand": { "Name": "UrbanLiving" },
+    "Image": "house5.jpg",
+    "FinalPrice": 950,
+    "status": "to rent",
+    "address": "12 Nelson Mandela Ave, Harare",
+    "description": "Modern 1-bedroom loft close to amenities.",
+    "Reviews": { "AverageRating": 4.3, "ReviewCount": 14 }
+  },
+  {
+    "Id": 6,
+    "Name": "Suburban Duplex (Rent)",
+    "NameWithoutBrand": "Suburban Duplex",
+    "Brand": { "Name": "DreamHomes" },
+    "Image": "house6.jpg",
+    "FinalPrice": 1400,
+    "status": "to rent",
+    "address": "77 Queen St, Bulawayo",
+    "description": "Spacious 3-bedroom duplex with parking.",
+    "Reviews": { "AverageRating": 4.6, "ReviewCount": 9 }
+  },
+  {
+    "Id": 7,
+    "Name": "Garden Cottage (Rent)",
+    "NameWithoutBrand": "Garden Cottage",
+    "Brand": { "Name": "NatureHomes" },
+    "Image": "house7.jpg",
+    "FinalPrice": 700,
+    "status": "to rent",
+    "address": "5 Jacaranda Way, Mutare",
+    "description": "Cozy 2-room cottage in quiet neighborhood.",
+    "Reviews": { "AverageRating": 4.1, "ReviewCount": 6 }
   }
 ]

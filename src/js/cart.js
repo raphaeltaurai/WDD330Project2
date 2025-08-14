@@ -23,7 +23,7 @@ function renderCartContents() {
   document.querySelector(".product-list").innerHTML = htmlItems.join("");
   
   // Calculate total
-  const total = cartItems.reduce((sum, item) => sum + parseFloat(item.FinalPrice), 0);
+  const total = cartItems.reduce((sum, item) => sum + Number(item.FinalPrice || 0), 0);
   
   // Display total
   document.querySelector(".cart-total").innerHTML = `Total: $${total.toFixed(2)}`;
@@ -57,11 +57,12 @@ function cartItemTemplate(item) {
     // Use PrimaryMedium for cart display
     imageSrc = item.Images.PrimaryMedium;
   } else if (item.Image) {
-    // Fallback for local data structure
-    const pathParts = item.Image.split("/");
-    const subfolder = pathParts[pathParts.length - 2];
-    const filename = pathParts[pathParts.length - 1];
-    imageSrc = `/images/${subfolder}/${filename}`;
+    // Fallback for local data structure: if it's a bare filename, prefix /images/
+    if (item.Image.startsWith("http") || item.Image.startsWith("/")) {
+      imageSrc = item.Image;
+    } else {
+      imageSrc = `/images/${item.Image}`;
+    }
   }
   
   const newItem = `<li class="cart-card divider">

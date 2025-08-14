@@ -1,15 +1,7 @@
-// Fetch house pictures from Unsplash API
-export async function fetchHousePictures(count = 10) {
-  const accessKey = "kknvKrY8lNmAe2R-kW1u6W7b936TpXM5xEOcR-5ng44";
-  const url = `https://api.unsplash.com/search/photos?query=house&per_page=${count}`;
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Client-ID ${accessKey}`
-    }
-  });
-  if (!response.ok) throw new Error("Failed to fetch images from Unsplash");
-  const data = await response.json();
-  return data.results;
+// Generate placeholder house image URLs (no API key required)
+export function generateHouseImageUrls(count = 10) {
+  // Using Picsum seeded images for consistency. Deterministic per index.
+  return Array.from({ length: count }, (_, i) => `https://picsum.photos/seed/house-${i}/600/400`);
 }
 // wrapper for querySelector...returns matching element
 export function qs(selector, parent = document) {

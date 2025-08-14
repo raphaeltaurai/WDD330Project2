@@ -25,7 +25,7 @@ function displayOrderSummary() {
   const itemsHTML = cartItems.map(item => `
     <div class="summary-item">
       <span class="item-name">${item.Name}</span>
-      <span class="item-price">$${item.FinalPrice}</span>
+      <span class="item-price">$${Number(item.FinalPrice || 0).toFixed(2)}</span>
     </div>
   `).join("");
   

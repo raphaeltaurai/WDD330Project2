@@ -1,17 +1,18 @@
-import { alertMessage } from "./utils.mjs";
+import { alertMessage, getLocalStorage, setLocalStorage } from "./utils.mjs";
 
-const UNSPLASH_FALLBACKS = [
-  "https://source.unsplash.com/400x300/?modern,house,exterior",
-  "https://source.unsplash.com/400x300/?home,architecture,realestate",
-  "https://source.unsplash.com/400x300/?house,property,exterior",
-  "https://source.unsplash.com/400x300/?villa,home,modern"
+const IMAGE_FALLBACKS = [
+  "https://picsum.photos/seed/house-a/600/400",
+  "https://picsum.photos/seed/house-b/600/400",
+  "https://picsum.photos/seed/house-c/600/400",
+  "https://picsum.photos/seed/house-d/600/400"
 ];
 
 export default class HouseDetails {
-  constructor(houseId, dataSource) {
+  constructor(houseId, dataSource, status) {
     this.houseId = houseId;
     this.house = {};
     this.dataSource = dataSource;
+    this.status = status || ""; // to rent | to buy
   }
 
   async init() {
@@ -51,9 +52,9 @@ export default class HouseDetails {
       return;
     }
 
-    // Gallery of images (with Unsplash fallback)
+    // Gallery of images (with keyless fallback)
     let galleryHtml = "";
-    let images = Array.isArray(this.house.images) && this.house.images.length > 0 ? this.house.images : UNSPLASH_FALLBACKS;
+    let images = Array.isArray(this.house.images) && this.house.images.length > 0 ? this.house.images : IMAGE_FALLBACKS;
     galleryHtml = `<div class='house-gallery'>` +
       images.map(img => `<img src='${img}' alt='House image' />`).join("") +
       `</div>`;
@@ -73,6 +74,7 @@ export default class HouseDetails {
         `</div>`;
     }
 
+    const actionLabel = (this.status && this.status.toLowerCase().includes("rent")) ? "Rent" : "Buy";
     const html = `
       <h2 class="divider">${address}</h2>
       ${galleryHtml}
@@ -87,8 +89,29 @@ export default class HouseDetails {
       ${reviewsHtml}
       <div class="house-detail__contact">
         <button id="contactAgent" data-id="${this.houseId}">Contact Agent</button>
+        <button id="addToCart" class="btn" data-id="${this.houseId}">${actionLabel}</button>
       </div>
     `;
     houseDetailSection.innerHTML = html;
+
+    // Add to cart handler
+    const addToCartBtn = document.getElementById("addToCart");
+    if (addToCartBtn) {
+      addToCartBtn.addEventListener("click", this.addToCart.bind(this));
+    }
+  }
+
+  addToCart() {
+    const cart = getLocalStorage("so-cart") || [];
+    const item = {
+      Id: this.house.Id || this.house.id,
+      Name: this.house.Name || this.house.name || this.house.address || `House #${this.houseId}`,
+      FinalPrice: this.house.FinalPrice || this.house.price || 0,
+      Image: Array.isArray(this.house.images) && this.house.images[0] ? this.house.images[0] : "",
+      Status: this.status || this.house.status || "",
+    };
+    cart.push(item);
+    setLocalStorage("so-cart", cart);
+    alertMessage(`${item.Name} added to cart.`);
   }
 }

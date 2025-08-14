@@ -1,15 +1,16 @@
 :root {
   --font-body: 'Segoe UI', Arial, Helvetica, sans-serif;
   --font-headline: 'Montserrat', Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-  /* new colors for real estate */
-  --primary-color: #2a9d8f;
-  --secondary-color: #264653;
-  --tertiary-color: #e9c46a;
-  --accent-color: #f4a261;
-  --light-grey: #f1f1f1;
-  --dark-grey: #22223b;
-  --success-color: #43aa8b;
-  --danger-color: #e63946;
+  /* modern, professional palette */
+  --primary-color: #2563eb; /* blue-600 */
+  --primary-hover: #1d4ed8; /* blue-700 */
+  --secondary-color: #0f172a; /* slate-900 */
+  --tertiary-color: #f59e0b; /* amber-500 */
+  --accent-color: #14b8a6; /* teal-500 */
+  --light-grey: #f3f4f6; /* gray-100 */
+  --dark-grey: #111827; /* gray-900 */
+  --success-color: #10b981; /* emerald-500 */
+  --danger-color: #ef4444; /* red-500 */
   /* sizes */
   --font-base: 18px;
   --small-font: 0.8em;
@@ -142,8 +143,8 @@ button {
 }
 
 .btn:hover {
-  background-color: var(--tertiary-color);
-  border-color: var(--tertiary-color);
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
@@ -303,11 +304,11 @@ button {
   width: 100px;
   height: 100px;
   margin-bottom: 1.5rem;
-  filter: brightness(0) saturate(100%) invert(20%) sepia(20%) saturate(2000%) hue-rotate(200deg) brightness(0.8) contrast(1);
+  filter: none;
 }
 
 .category-card:hover img {
-  filter: brightness(0) saturate(100%) invert(15%) sepia(30%) saturate(2500%) hue-rotate(200deg) brightness(0.7) contrast(1.2);
+  filter: none;
 }
 
 .category-card h3 {

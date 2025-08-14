@@ -5,6 +5,25 @@ function useLocalJson() {
   return !baseURL || baseURL === "undefined";
 }
 
+async function tryLoadLocalHouses() {
+  const candidates = [
+    "/json/houses.json",
+    "json/houses.json",
+    "/public/json/houses.json",
+  ];
+  for (const path of candidates) {
+    try {
+      const res = await fetch(path);
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch (_) {
+      // continue
+    }
+  }
+  throw new Error("Unable to load local houses.json from any known path");
+}
+
 async function convertToJson(res) {
   const jsonResponse = await res.json();
   if (res.ok) {
@@ -20,12 +39,15 @@ export default class ExternalServices {
   // Fetch all houses (now using /products endpoint)
   async getAllHouses() {
     if (useLocalJson()) {
-      const response = await fetch("/json/houses.json");
-      return await response.json();
-    } else {
+      return await tryLoadLocalHouses();
+    }
+    // Prefer backend when configured, but gracefully fall back to local on any error
+    try {
       const response = await fetch(`${baseURL}products`);
       const data = await convertToJson(response);
       return data;
+    } catch (err) {
+      return await tryLoadLocalHouses();
     }
   }
 
@@ -40,9 +62,21 @@ export default class ExternalServices {
 
   // Fetch house by ID (now using /products endpoint)
   async findHouseById(id) {
-    const response = await fetch(`${baseURL}products/${id}`);
-    const data = await convertToJson(response);
-    return data;
+    // Prefer backend when configured
+    if (!useLocalJson()) {
+      try {
+        const response = await fetch(`${baseURL}products/${id}`);
+        const data = await convertToJson(response);
+        return data;
+      } catch (_) {
+        // fall through to local
+      }
+    }
+    // Fallback to local json
+    const list = await tryLoadLocalHouses();
+    const match = list.find(h => String(h.Id || h.id) === String(id));
+    if (!match) throw new Error(`House with id ${id} not found`);
+    return match;
   }
 
   // Fetch houses in a place (optional, for future use, using /products endpoint as placeholder)
@@ -54,15 +88,27 @@ export default class ExternalServices {
 
   // Fetch house owner info (optional, for detail page, using /products endpoint as placeholder)
   async getHouseOwner(id) {
-    const response = await fetch(`${baseURL}products/${id}/owners`);
-    const data = await convertToJson(response);
-    return data;
+    try {
+      if (!useLocalJson()) {
+        const response = await fetch(`${baseURL}products/${id}/owners`);
+        const data = await convertToJson(response);
+        return data;
+      }
+    } catch (_) {}
+    // Local fallback: simple mock owner
+    return [{ name: "Assigned Agent", contact: "+263 71 234 5678" }];
   }
 
   // Fetch house reviews (optional, for detail page, using /products endpoint as placeholder)
   async getHouseReviews(id) {
-    const response = await fetch(`${baseURL}products/${id}/reviews`);
-    const data = await convertToJson(response);
-    return data;
+    try {
+      if (!useLocalJson()) {
+        const response = await fetch(`${baseURL}products/${id}/reviews`);
+        const data = await convertToJson(response);
+        return data;
+      }
+    } catch (_) {}
+    // Local fallback: no reviews
+    return [];
   }
 }
